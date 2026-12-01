@@ -1,0 +1,198 @@
+<div class="container-fluid my-4">
+  <h2 class="text-white fw-bold mb-4">Painel Geral de Custos e Precificação - Casa do Salgado</h2>
+
+  <form [formGroup]="calculadoraForm">
+    
+    <!-- CARD 1: DADOS GERAIS -->
+    <div class="card bg-dark text-white p-3 mb-4 shadow border-0">
+      <h4 class="text-info fw-bold">1. Informações Gerais da Receita</h4>
+      <div class="row g-3 mt-1">
+        <div class="col-md-6">
+          <label class="form-label text-danger fw-bold">Nome do Produto:</label>
+          <input type="text" class="form-control" formControlName="nomeReceita">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label text-danger fw-bold">Qtd. Adquiridos por Receita:</label>
+          <input type="number" class="form-control" formControlName="quantidadeAdquiridosPorReceita">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label text-danger fw-bold">Tempo de Preparo (Minutos):</label>
+          <input type="number" class="form-control" formControlName="tempoPreparoMinutos">
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2: INGREDIENTES -->
+    <div class="card bg-light p-3 mb-4 shadow border-0">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="text-dark fw-bold">2. Ingredientes e Perdas (10%)</h4>
+        <button type="button" class="btn btn-success btn-sm fw-bold" (click)="adicionarIngrediente()">+ Novo Ingrediente</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bordered text-center align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Ingrediente</th>
+              <th>Valor (R$)</th>
+              <th>Pacotes</th>
+              <th>Qtd/Pacote</th>
+              <th>Qtd/Receita</th>
+              <th>Valor por Receita</th>
+              <th>Perda (10%)</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody formArrayName="ingredientes">
+            <tr *ngFor="let ing of ingredientes.controls; let i = index" [formGroupName]="i">
+              <td><input type="text" class="form-control border-danger text-danger text-center" formControlName="nome"></td>
+              <td><input type="number" step="0.01" class="form-control border-danger text-danger text-center" formControlName="valor"></td>
+              <td><input type="number" class="form-control border-danger text-danger text-center" formControlName="pacotes"></td>
+              <td><input type="number" class="form-control border-danger text-danger text-center" formControlName="qtdPacote"></td>
+              <td><input type="number" class="form-control border-danger text-danger text-center" formControlName="qtdReceita"></td>
+              <td class="fw-bold text-success">{{ calcularValorGPorReceita(ing) | currency:'BRL' }}</td>
+              <td class="fw-bold text-danger">{{ calcularPerdaReais(ing) | currency:'BRL' }}</td>
+              <td><button type="button" class="btn btn-outline-danger btn-sm" (click)="removerIngrediente(i)">X</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CARD 3: EMBALAGENS -->
+    <div class="card bg-light p-3 mb-4 shadow border-0">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="text-dark fw-bold">3. Embalagens</h4>
+        <button type="button" class="btn btn-success btn-sm fw-bold" (click)="adicionarEmbalagem()">+ Nova Embalagem</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bordered text-center align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Embalagem</th>
+              <th>Valor da Embalagem (R$)</th>
+              <th>Qtd. Unidades</th>
+              <th>Qtd. Usada</th>
+              <th>Valor Total Usado</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody formArrayName="embalagens">
+            <tr *ngFor="let emb of embalagens.controls; let i = index" [formGroupName]="i">
+              <td><input type="text" class="form-control border-danger text-danger text-center" formControlName="nome"></td>
+              <td><input type="number" step="0.01" class="form-control border-danger text-danger text-center" formControlName="valorEmbalagem"></td>
+              <td><input type="number" class="form-control border-danger text-danger text-center" formControlName="quantidadeUnidades"></td>
+              <td><input type="number" class="form-control border-danger text-danger text-center" formControlName="quantidadeUsada"></td>
+              <td class="fw-bold text-success">{{ calcularValorTotalEmbalagem(emb) | currency:'BRL' }}</td>
+              <td><button type="button" class="btn btn-outline-danger btn-sm" (click)="removerEmbalagem(i)">X</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- GRID DE CUSTOS OPERACIONAIS (GÁS, ENERGIA, ÁGUA, MÃO DE OBRA) -->
+    <div class="row g-4 mb-4">
+      <!-- Gás -->
+      <div class="col-md-3">
+        <div class="card bg-dark text-white p-3 h-100 shadow">
+          <h5 class="text-warning fw-bold">Gás</h5>
+          <div class="mb-2">
+            <label class="form-label text-danger small">Tempo (min):</label>
+            <input type="number" class="form-control form-control-sm" formControlName="gasTempoMinutos">
+          </div>
+          <div class="mb-2">
+            <label class="form-label text-danger small">Kg/h:</label>
+            <input type="number" step="0.1" class="form-control form-control-sm" formControlName="gasKgH">
+          </div>
+          <div class="mb-2">
+            <label class="form-label text-danger small">Cap. Botijão (B):</label>
+            <input type="number" class="form-control form-control-sm" formControlName="gasCapacidadeBotijao">
+          </div>
+          <div class="mb-2">
+            <label class="form-label text-danger small">Preço Botijão (PB):</label>
+            <input type="number" class="form-control form-control-sm" formControlName="gasPrecoBotijao">
+          </div>
+          <hr>
+          <p class="fw-bold text-info">Gasto Gás: {{ gastoGas | currency:'BRL' }}</p>
+        </div>
+      </div>
+
+      <!-- Energia -->
+      <div class="col-md-3">
+        <div class="card bg-dark text-white p-3 h-100 shadow">
+          <h5 class="text-warning fw-bold">Energia</h5>
+          <div class="mb-2">
+            <label class="form-label text-danger small">Potência (W):</label>
+            <input type="number" class="form-control form-control-sm" formControlName="energiaPotenciaWatts">
+          </div>
+          <div class="mb-2">
+            <label class="form-label text-danger small">Tempo (Horas):</label>
+            <input type="number" step="0.1" class="form-control form-control-sm" formControlName="energiaTempoHoras">
+          </div>
+          <div class="mb-2">
+            <label class="form-label text-danger small">Valor kWh (R$):</label>
+            <input type="number" step="0.01" class="form-control form-control-sm" formControlName="energiaValorKwh">
+          </div>
+          <hr>
+          <p class="fw-bold text-info">Gasto Energia: {{ gastoEnergia | currency:'BRL' }}</p>
+        </div>
+      </div>
+
+      <!-- Água -->
+      <div class="col-md-3">
+        <div class="card bg-dark text-white p-3 h-100 shadow">
+          <h5 class="text-warning fw-bold">Água</h5>
+          <div class="mb-2">
+            <label class="form-label text-danger small">Qtd. Água (Litros):</label>
+            <input type="number" class="form-control form-control-sm" formControlName="aguaQuantidadeLitros">
+          </div>
+          <div class="mb-2">
+            <label class="form-label text-danger small">Tarifa m³ (R$):</label>
+            <input type="number" class="form-control form-control-sm" formControlName="aguaTarifaM3">
+          </div>
+          <hr>
+          <p class="fw-bold text-info mt-4">Custo Água: {{ custoAgua | currency:'BRL' }}</p>
+        </div>
+      </div>
+
+      <!-- Mão de Obra -->
+      <div class="col-md-3">
+        <div class="card bg-dark text-white p-3 h-100 shadow">
+          <h5 class="text-warning fw-bold">Mão de Obra</h5>
+          <div class="mb-2">
+            <label class="form-label text-danger small">Valor da Mão de Obra/h:</label>
+            <input type="number" step="0.1" class="form-control form-control-sm" formControlName="maoObraValorHora">
+          </div>
+          <div class="mb-2">
+            <label class="form-label text-danger small">Horas Trabalhadas:</label>
+            <input type="number" step="0.01" class="form-control form-control-sm" formControlName="maoObraHorasTrabalhadas">
+          </div>
+          <hr>
+          <p class="fw-bold text-info mt-4">Custo Mão de Obra: {{ custoMaoObra | currency:'BRL' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 4: RESUMO E PRECIFICAÇÃO FINAL -->
+    <div class="card bg-info text-dark p-4 shadow border-0">
+      <h3 class="fw-bold">Resumo Financeiro e Precificação Final</h3>
+      <hr>
+      <div class="row align-items-center">
+        <div class="col-md-4">
+          <h5>Valor Total de Produção: <strong class="text-danger">{{ valorTotalProducao | currency:'BRL' }}</strong></h5>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-bold text-dark">Margem de Lucro Desejada (%):</label>
+          <input type="number" class="form-control border-danger" formControlName="margemLucroDesejada">
+          <h5 class="mt-2">Valor a Vender: <strong class="text-success">{{ valorVender | currency:'BRL' }}</strong></h5>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-bold text-danger">Valor Arredondado (Etiqueta):</label>
+          <input type="number" step="0.01" class="form-control border-danger bg-white fw-bold text-success fs-5" formControlName="valorArredondado">
+          <h4 class="mt-2 fw-bold text-dark">Lucro Real: <span class="text-primary">{{ lucroFinal | currency:'BRL' }}</span></h4>
+        </div>
+      </div>
+    </div>
+
+  </form>
+</div>

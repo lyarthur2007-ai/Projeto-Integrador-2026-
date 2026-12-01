@@ -1,0 +1,92 @@
+/* Estilização geral do container */
+.container-fluid {
+  max-width: 1400px;
+}
+
+/* Estilo dos cards principais seguindo a linha visual do card-nexus */
+.card {
+  border-radius: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card.bg-dark {
+  background-color: #1a1d24 !important;
+  border: 1px solid #2d323e !important;
+}
+
+/* Destaque nos inputs editáveis (padrão linhas vermelhas do Excel) */
+input.form-control.border-danger,
+input.form-control {
+  background-color: #ffffff;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: all 0.2s ease-in-out;
+}
+
+input.form-control.border-danger {
+  border: 1.5px solid #dc3545 !important;
+  color: #dc3545 !important;
+}
+
+input.form-control:focus {
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+  outline: none;
+}
+
+/* Estilização das tabelas de Ingredientes e Embalagens */
+.table {
+  margin-bottom: 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.table thead.table-dark th {
+  background-color: #212529;
+  color: #0dcaf0; /* Azul ciano para combinar com btn-outline-info */
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-color: #373b3e;
+  vertical-align: middle;
+}
+
+.table tbody td {
+  vertical-align: middle;
+  padding: 0.5rem;
+}
+
+/* Ajuste de tamanho dos inputs dentro das tabelas para não ficarem muito largos */
+.table input.form-control {
+  min-width: 85px;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.9rem;
+}
+
+/* Botão de adicionar (+ Novo Ingrediente / + Nova Embalagem) */
+.btn-success {
+  background-color: #198754;
+  border: none;
+  border-radius: 8px;
+  padding: 0.45rem 1rem;
+  transition: background-color 0.2s;
+}
+
+.btn-success:hover {
+  background-color: #157347;
+}
+
+/* Card de Resumo Financeiro e Precificação Final */
+.card.bg-info {
+  background: linear-gradient(135deg, #0dcaf0 0%, #0aa2c0 100%) !important;
+  color: #111 !important;
+}
+
+/* Remove as setinhas padrão de inputs numéricos (opcional, deixa o visual mais limpo) */
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+  -webkit-appearance: none; 
+  margin: 0; 
+}
+
+input[type=number] {
+  -moz-appearance: textfield;
+}
